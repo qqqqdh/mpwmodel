@@ -1,34 +1,32 @@
-# 🔐 mpwmodel - Secure Password Manager TUI
+# mpwmodel
 
-터미널 환경에서 완벽하게 동작하는 **보안 중심의 로컬 비밀번호 관리자**입니다. 
-Go 언어와 Bubble Tea 프레임워크를 기반으로 작성되었으며, 직관적인 TUI와 강력한 암호화 알고리즘을 제공합니다.
+터미널에서 계정 정보를 관리하는 Go 프로그램입니다. Bubble Tea 기반 화면에서 항목을 추가하거나 수정하고, 선택한 비밀번호를 클립보드로 복사할 수 있습니다.
 
-## ✨ 주요 기능 (Key Features)
+## 실행
 
-* **현대적인 TUI 환경**: `charmbracelet/bubbletea`를 활용하여 방향키와 단축키(Hotkeys)만으로 빠르고 매끄러운 계정 탐색 및 관리가 가능합니다.
-* **안전한 클립보드 연동**: 비밀번호를 화면에 평문으로 노출하지 않고 단축키(`c`) 하나로 OS 클립보드에 즉시 복사하여 숄더 서핑(Shoulder Surfing) 위협을 방지합니다.
-* **강력한 암호화 표준**: 
-  * 마스터 비밀번호 기반의 키 파생은 **Argon2id**를 사용합니다.
-  * 데이터 저장소(Vault)는 **AES-256-GCM**으로 암호화되어 무결성과 기밀성을 보장합니다.
-* **메모리 보안 (Memory Zeroing)**: 
-  * 마스터 비밀번호 및 각 계정의 평문 비밀번호가 사용된 직후, 가비지 컬렉터에 의존하지 않고 메모리 공간을 즉시 `0`으로 덮어써 메모리 덤프 공격을 방어합니다.
-* **비밀번호 자동 생성**: 암호학적으로 안전한(`crypto/rand`) 16자리 난수 비밀번호 생성 기능을 내장하고 있습니다.
+[go.mod](go.mod)에 지정된 Go 버전은 1.25.1입니다.
 
-## 🛠 기술 스택 (Tech Stack)
-
-* **Language**: Go 1.25
-* **Cryptography**: `golang.org/x/crypto/argon2`, `crypto/aes`, `crypto/cipher`
-* **UI/UX**: `github.com/charmbracelet/bubbletea`, `github.com/charmbracelet/bubbles/textinput`
-* **System**: `golang.org/x/term` (비밀번호 입력 마스킹), `github.com/atotto/clipboard` (클립보드 제어)
-
-## 🚀 설치 및 실행 (Installation & Run)
-
-```bash
-# 저장소 클론
+```sh
 git clone https://github.com/qqqqdh/mpwmodel.git
 cd mpwmodel
-
-# 패키지 다운로드 및 실행
-go mod tidy
+go mod download
 go run .
-💻 사용 방법 (Usage) : 프로그램을 실행하고 마스터 비밀번호를 설정/입력하면 메인 리스트 화면으로 진입합니다.단축키기능 설명↑ / ↓ 또는 k / j계정 목록 위/아래 이동a[추가] 새로운 계정 및 비밀번호 등록 폼 열기e[수정] 선택된 계정의 정보 수정 폼 열기c 또는 Enter[복사] 선택된 계정의 비밀번호를 클립보드에 복사Tab(폼 입력 중) 다음 입력 칸으로 이동q 또는 Esc입력 취소 또는 프로그램 안전 종료🛡 보안 아키텍처 (Security Architecture)이 프로젝트는 편의성뿐만 아니라 로컬 환경에서의 데이터 보호를 최우선으로 설계되었습니다.파일 구조: vault.dat 파일은 [16 bytes Salt] + [AES-GCM Ciphertext] 구조로 저장되어, 오프라인 브루트포스 공격을 지연시킵니다.휘발성 데이터 통제: 프로그램 로직이 종료되거나 구조체가 업데이트될 때, core.ZeroMemory() 함수가 호출되어 RAM에 남아있는 민감한 바이트 배열을 즉시 파기합니다.입력 은닉: 마스터 비밀번호 입력 시 터미널 입력을 가로채어 화면에 어떤 문자나 길이도 유추할 수 없도록 term.ReadPassword를 적용했습니다.
+```
+
+처음 실행하면 마스터 비밀번호를 설정합니다. 기존 저장 파일이 있으면 해당 파일을 열기 위한 마스터 비밀번호를 입력합니다.
+
+## 키보드 조작
+
+| 키 | 동작 |
+| --- | --- |
+| ↑ / ↓ 또는 k / j | 목록 이동 |
+| a / e | 계정 추가 / 선택 항목 편집 |
+| c 또는 Enter | 선택한 비밀번호 복사 |
+| Tab | 입력란 이동 |
+| Esc / q | 입력 취소 또는 종료 |
+
+## 로컬 데이터 관리
+
+- [시작 코드](main.go)는 기본적으로 사용자 홈 아래의 `.mpwmodel/vault.dat`를 사용합니다. 홈 경로를 얻지 못하면 현재 폴더의 `vault.dat`를 사용합니다.
+- 저장에는 Argon2id 기반 키 파생과 AES-256-GCM을 사용합니다. 마스터 비밀번호 입력은 터미널에 표시되지 않습니다.
+- 복사한 값은 운영체제의 클립보드 기록에 남을 수 있습니다. 테스트에는 예시 계정을 사용하고 저장 파일을 저장소에 올리지 마세요.
